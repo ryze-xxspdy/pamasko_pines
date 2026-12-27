@@ -1,0 +1,9 @@
+/* festive additions */
+body::after{content:"";position:fixed;left:0;right:0;top:0;height:12px;pointer-events:none;z-index:6;background:radial-gradient(circle at 12px 5px,#e5484d 5px,#0000 6px) 0 0/96px 12px,radial-gradient(circle at 36px 5px,#f2b01e 5px,#0000 6px) 0 0/96px 12px,radial-gradient(circle at 60px 5px,#2f9e63 5px,#0000 6px) 0 0/96px 12px,radial-gradient(circle at 84px 5px,#3b82f6 5px,#0000 6px) 0 0/96px 12px}
+.info,#panel,dialog{border:2px solid #c9a24a66}
+.btn.main{box-shadow:0 4px 14px #203a2e55}
+.item{white-space:nowrap}
+.story canvas{display:block;width:min(230px,70%);height:auto;margin:8px auto;border-radius:16px;cursor:default}
+.story select{display:block;width:100%;margin-top:6px}
+#testbar{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:8;background:#ffe08a;color:#1b241f;border-radius:99px;padding:5px 12px;font-size:12px;font-weight:700;white-space:nowrap}
+@media(max-width:760px){#testbar{top:auto;bottom:2px}}

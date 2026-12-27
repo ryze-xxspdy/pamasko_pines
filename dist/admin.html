@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Developer mode · Pamasko Pines</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,500&display=swap">
+<link rel="stylesheet" href="/style.css">
+<style>
+body{height:auto;min-height:100vh;overflow:auto;padding:24px 16px}
+.wrapx{max-width:640px;margin:auto}
+.card{background:var(--paper);border-radius:18px;padding:20px;margin-top:16px;overflow-wrap:anywhere}
+.card .btn{display:inline-block;width:auto;padding:9px 16px;margin:8px 6px 0 0}
+.letter{border-top:1px solid #0002;padding:10px 0;white-space:pre-wrap}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<div class="wrapx">
+  <h1>Developer mode</h1>
+  <p><a href="/index.html">Back to the tree</a></p>
+  <section id="clock" class="card">
+    <h2>Time machine (test letters)</h2>
+    <p class="soft">Practice data stays in this browser. Your real trees and letters are not changed.</p>
+    <button class="btn" data-go="owner">1. New test tree with 3 letters</button><br>
+    <label for="when">2. Pretend the Philippine time is</label>
+    <input id="when" type="datetime-local" step="1">
+    <button class="btn main" data-go="set">Use this time</button>
+    <button class="btn" data-go="eve">10 seconds before New Year</button>
+    <button class="btn" data-go="ny">New Year (letters open)</button>
+    <button class="btn" data-go="friend">View as a friend</button>
+    <button class="btn" data-go="off">Exit test mode</button>
+    <p id="clocknote" role="status"></p>
+  </section>
+  <form id="login" class="card">
+    <label for="pass">Password</label>
+    <input id="pass" type="password" inputmode="numeric" required>
+    <button class="btn main">Log in</button>
+  </form>
+  <div id="dash" hidden>
+    <form id="add" class="card">
+      <label for="name">New tree for</label>
+      <input id="name" maxlength="24" required>
+      <button class="btn main">Add tree</button>
+    </form>
+    <button class="btn" id="backup">Download backup</button>
+    <div id="trees"></div>
+  </div>
+  <p id="note" class="warn" role="status"></p>
+</div>
+<script src="/config.js"></script>
+<script src="/local.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const local = location.protocol === 'file:';
+let pass = '', db;
+
+async function run(action) {
+  if (local) {
+    if (pass !== '0987') throw new Error('wrongkey');
+    db = PP.load();
+    const made = PP.admin(db, action, PP.newKey);
+    PP.save(db);
+    return made;
+  }
+  const res = await fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin': pass }, body: JSON.stringify(action) });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error);
+  db = data.db;
+  return data.made;
+}
+
+async function act(action) {
+  $('note').textContent = '';
+  try {
+    const made = await run(action);
+    render();
+    if (made) $('note').textContent = 'Tree code: ' + made.code + '   Access code: ' + made.key + '  (copy it now)';
+    return true;
+  } catch (e) {
+    $('note').textContent = { wrongkey: 'Wrong password.', slow: 'Too many tries. Wait 10 minutes.' }[e.message] || 'That did not work (' + e.message + ').';
+  }
+}
+
+function el(tag, text, parent, cls) {
+  const e = document.createElement(tag);
+  e.textContent = text;
+  if (cls) e.className = cls;
+  parent.append(e);
+  return e;
+}
+const button = (text, parent, fn) => { el('button', text, parent, 'btn').onclick = fn; };
+
+function render() {
+  $('trees').textContent = '';
+  for (const t of Object.values(db.trees)) {
+    const card = el('section', '', $('trees'), 'card'), code = t.code;
+    el('h2', t.name, card);
+    el('small', code + ' · ' + t.gifts.length + ' letters' + (t.forceOpen ? ' · unlocked early' : ''), card);
+    el('br', '', card);
+    button('Open tree', card, () => { location.href = 'index.html#' + code; });
+    button('Add letter', card, () => {
+      if (card.querySelector('form')) return;
+      const f = el('form', '', card);
+      f.innerHTML = '<label>From<input name="sender" maxlength="30"></label><label>Message<textarea name="message" rows="4" maxlength="1000" required></textarea></label><button class="btn main">Save letter</button>';
+      f.onsubmit = e => { e.preventDefault(); act({ type: 'addLetter', code, ...Object.fromEntries(new FormData(f)) }); };
+    });
+    button('Rename', card, () => { const name = prompt('New name', t.name); if (name) act({ type: 'rename', code, name }); });
+    button(t.forceOpen ? 'Lock until New Year' : 'Unlock letters now', card, () => act({ type: 'unlock', code }));
+    button('New access code', card, () => { if (confirm('The old access code will stop working.')) act({ type: 'newKey', code }); });
+    button('Delete tree', card, () => { if (confirm('Delete ' + t.name + '’s tree and all its letters?')) act({ type: 'delTree', code }); });
+    for (const g of t.gifts) {
+      const row = el('div', (g.sender || 'Someone') + ': ' + g.message, card, 'letter');
+      button('Delete letter', row, () => { if (confirm('Delete this letter?')) act({ type: 'delLetter', code, id: g.id }); });
+    }
+  }
+}
+
+if (PP_SUPABASE.url) { $('login').hidden = true; $('note').textContent = 'Supabase is on: manage trees and letters in the Supabase Table Editor.'; }
+$('login').onsubmit = async e => {
+  e.preventDefault();
+  pass = $('pass').value;
+  if (await act({ type: 'list' })) { $('login').hidden = true; $('dash').hidden = false; }
+};
+$('add').onsubmit = async e => { e.preventDefault(); if (await act({ type: 'addTree', name: $('name').value })) $('name').value = ''; };
+$('backup').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' }));
+  a.download = 'pamasko-backup.json';
+  a.click();
+};
+</script>
+<script src="/timemachine.js"></script>
+</body>
+</html>

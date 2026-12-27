@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pamasko Pines</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,500&display=swap">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/extras.css">
+<style>
+#snowbtn{position:fixed;right:14px;top:62px;z-index:1}
+#snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:4}
+#snow i{position:absolute;top:-10px;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 3px #789;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(30px,105vh)}}
+@media(max-width:760px){#snowbtn{top:58px;right:12px}.paneled #snowbtn{display:none}}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="root"></div>
+<div id="snow"></div>
+<button id="snowbtn" class="icon" type="button" aria-label="Snow">❄</button>
+<script src="/vendor/three.min.js"></script>
+<script src="/config.js"></script>
+<script src="/local.js"></script>
+<script src="/test.js"></script>
+<script src="/story.js"></script>
+<script src="/app.js"></script>
+<script>
+document.getElementById('snowbtn').onclick = () => {
+  const s = document.getElementById('snow');
+  if (s.firstChild) return s.replaceChildren();
+  for (let n = 0; n < 60; n++) {
+    const f = document.createElement('i');
+    f.style.cssText = `left:${Math.random() * 100}%;animation-duration:${6 + Math.random() * 8}s;animation-delay:-${Math.random() * 10}s`;
+    s.append(f);
+  }
+};
+</script>
+</body>
+</html>

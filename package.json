@@ -1,0 +1,20 @@
+{
+  "name": "pamasko-pines",
+  "version": "2.0.0",
+  "private": true,
+  "description": "A tree your friends fill with letters, opened on New Year",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js",
+    "build": "node build.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "esbuild": "^0.28.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "typescript": "^6.0.0"
+  }
+}
