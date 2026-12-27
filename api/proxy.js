@@ -7,7 +7,7 @@ module.exports = async (req, res) => {
   const url = (process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
   const key = (process.env.SUPABASE_KEY || '').trim();
   if (!url || !key) return res.status(500).json({ error: 'bad', hint: 'Set SUPABASE_URL and SUPABASE_KEY in Vercel, then redeploy.' });
-  if (!['GET', 'POST', 'DELETE'].includes(req.method) || !/^(time|trees(\/[a-z0-9]+)*)$/i.test(path))
+  if (!['GET', 'POST', 'DELETE'].includes(req.method) || !/^(time|visits|trees(\/[a-z0-9]+)*)$/i.test(path))
     return res.status(404).json({ error: 'notfound' });
   try {
     const headers = { apikey: key, 'Content-Type': 'application/json' };

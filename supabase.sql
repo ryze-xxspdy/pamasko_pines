@@ -8,6 +8,8 @@ create table if not exists pp_gifts (
   code text not null references pp_trees on delete cascade,
   sender text not null default '', message text not null,
   created timestamptz not null default now(), opened boolean not null default false);
+create table if not exists pp_visits (id int primary key, n bigint not null);
+alter table pp_visits enable row level security;
 -- no policies: the tables can only be reached through pp_api below
 alter table pp_trees enable row level security;
 alter table pp_gifts enable row level security;
@@ -23,6 +25,12 @@ declare
   opens timestamptz; open_now boolean; msg text;
 begin
   if path = 'time' then return jsonb_build_object('now', floor(extract(epoch from clock_timestamp())*1000)); end if;
+  if path = 'visits' then
+    if method = 'POST' then
+      insert into pp_visits values (1, 1) on conflict (id) do update set n = pp_visits.n + 1;
+    end if;
+    return jsonb_build_object('visits', coalesce((select n from pp_visits where id = 1), 0));
+  end if;
   if path = 'trees' then
     c := left(btrim(coalesce(body->>'name','')), 24);
     if c = '' then raise exception 'empty'; end if;
@@ -46,7 +54,7 @@ begin
       'created', floor(extract(epoch from t.created)*1000), 'unlockAt', floor(extract(epoch from opens)*1000),
       'gifts', coalesce((select jsonb_agg(case when owner and open_now
           then jsonb_build_object('id', g.id, 'opened', g.opened, 'sender', g.sender, 'message', g.message, 'created', floor(extract(epoch from g.created)*1000))
-          else jsonb_build_object('id', g.id, 'opened', owner and g.opened) end order by g.id)
+          else jsonb_build_object('id', g.id, 'opened', owner and g.opened) || case when owner then jsonb_build_object('sender', g.sender) else '{}'::jsonb end end order by g.id)
         from pp_gifts g where g.code = t.code), '[]'));
   end if;
   if p[3] = 'gifts' and p[4] is null and method = 'POST' then

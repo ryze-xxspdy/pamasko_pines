@@ -22,6 +22,7 @@ const STYLE = {
   lights: ['warm', 'colorful', 'off'],
   ornaments: ['glass', 'vintage', 'ceramic', 'candy', 'gingerbread', 'none'],
   floor: ['plaster', 'wood', 'grass', 'snow', 'skirt'],
+  letter: ['classic', 'kraft', 'rose', 'midnight', 'holly', 'candy'],
 };
 const DEFAULT_STYLE = { color: 'forest', topper: 'parol', lights: 'colorful', ornaments: 'glass', floor: 'snow' };
 
@@ -69,13 +70,18 @@ function view(tree, owner) {
     // messages only ever leave the server for the owner, from the opening date
     owner && unlocked
       ? { id: g.id, opened: g.opened, sender: g.sender, message: g.message, created: g.created }
-      : { id: g.id, opened: owner && g.opened });
+      : { id: g.id, opened: owner && g.opened, ...(owner && { sender: g.sender }) });
   return { code: tree.code, name: tree.name, style: tree.style, created: tree.created, unlockAt, unlocked, owner, gifts };
 }
 
 /* ---------- API ---------- */
 function api(method, parts, body, access, ip) {
   if (method === 'GET' && parts.length === 1 && parts[0] === 'time') return { now: Date.now() };
+
+  if (parts.length === 1 && parts[0] === 'visits') {
+    if (method === 'POST') { db.visits = (db.visits || 0) + 1; save(); }
+    return { visits: db.visits || 0 };
+  }
 
   if (method === 'POST' && parts.length === 1 && parts[0] === 'trees') {
     limit('new ' + ip, 10, 3600);
@@ -124,7 +130,7 @@ function api(method, parts, body, access, ip) {
   if (!owner) throw new Fail(403, 'wrongkey');
 
   if (rest.length === 1 && rest[0] === 'style' && method === 'POST') {
-    const style = body.style;
+    const style = body.style && { letter: 'classic', ...body.style };
     if (!style || typeof style !== 'object' || !Object.entries(STYLE).every(([k, v]) => v.includes(style[k]))) throw new Fail(400, 'bad');
     tree.style = Object.fromEntries(Object.keys(STYLE).map(k => [k, style[k]]));
     save();

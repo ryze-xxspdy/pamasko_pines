@@ -4,7 +4,7 @@ import { countdown, nextNewYear, phDate, useClock } from './clock';
 import { Customize } from './Customize';
 import { Fireworks } from './fireworks';
 import { LANGS, startLang, translator } from './i18n';
-import { Letter } from './Letter';
+import { Letter, paperStyle } from './Letter';
 import { codeInUrl, homeUrl, linkOf, picture } from './share';
 import type { Scene } from './tree';
 import type { Style, Tree } from './types';
@@ -24,6 +24,17 @@ export function App({ scene }: { scene: Scene }) {
   const [modal, setModal] = useState<ModalState>(null);
   const [panel, setPanel] = useState<PanelState>(null);
   const [message, setMessage] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [visits, setVisits] = useState(0);
+  // counted once per browser tab, so refreshing does not add more
+  useEffect(() => {
+    let seen = false;
+    try { seen = !!sessionStorage.getItem('pp-visit'); } catch (e) {}
+    api<{ visits: number }>('visits', '', seen ? undefined : {}).then(d => {
+      setVisits(d.visits);
+      try { sessionStorage.setItem('pp-visit', '1'); } catch (e) {}
+    }).catch(() => {});
+  }, []);
   const [show, setShow] = useState(0);           // year being celebrated, 0 = no fireworks
   const [sound, setSound] = useState(false);
   const toastTimer = useRef(0);
@@ -43,8 +54,9 @@ export function App({ scene }: { scene: Scene }) {
   const closePanel = () => { setPanel(null); setDraft(null); };   // unsaved changes are dropped
 
   const load = async (code: string, key = '', invited = false) => {
+    setLoading(true);
     try {
-      const data = await api<Tree>('trees/' + code, key);
+      const [data] = await Promise.all([api<Tree>('trees/' + code, key), new Promise(r => setTimeout(r, 700))]);
       const mine = data.owner ? key : '';
       setTree(data); setAccess(mine); setModal(null); closePanel();
       if (mine) store.set('pp-mine', { code: data.code, access: mine });
@@ -54,6 +66,7 @@ export function App({ scene }: { scene: Scene }) {
       if (invited && !data.owner) setModal({ type: 'gift' });                // friends go straight to the letter
       scene.front();
     } catch (e) { fail(e); }
+    finally { setLoading(false); }
   };
 
   const reload = async () => {
@@ -111,7 +124,11 @@ export function App({ scene }: { scene: Scene }) {
 
   /* ---------- 3D tree ---------- */
   const style = draft || (tree ? tree.style : DEMO);
-  useEffect(() => { scene.build(style, tree ? tree.gifts : []); }, [style, tree?.gifts]);
+  useEffect(() => {
+    scene.build(style, tree ? tree.gifts : [], g => (g.sender === undefined ? '' : t('from', { n: g.sender || t('someone') })));
+  }, [style, tree?.gifts, lang]);
+  useEffect(() => { if (!loading) scene.grow(); }, [loading, tree?.code]);
+  useEffect(() => { document.getElementById('loader')!.hidden = !loading; }, [loading]);
 
   useEffect(() => {
     const layout = () => {
@@ -129,7 +146,7 @@ export function App({ scene }: { scene: Scene }) {
     layout();
     addEventListener('resize', layout);
     return () => removeEventListener('resize', layout);
-  }, [!!tree, panel, lang]);
+  }, [!!tree, panel, lang, !!show, visits > 0]);
 
   useEffect(() => { document.body.classList.toggle('paneled', !!panel); }, [panel]);
   useEffect(() => {
@@ -200,12 +217,13 @@ export function App({ scene }: { scene: Scene }) {
     const saved = store.get<Mine>('pp-mine');
     return (
       <div className="home">
-        <div><h1>Pamasko Pines</h1><p className="soft">{t('tagline')}</p></div>
+        <div><h1>Pamasko Pines</h1><p className="soft">{t('tagline')}</p>{!!show && <p className="greeting">{t('newYear', { y: show })}</p>}</div>
         <div className="actions">
           <Btn cls="btn main" onClick={() => setModal({ type: 'create' })}>{t('create')}</Btn>
           {saved && <Btn onClick={() => load(saved.code, saved.access)}>{t('mine')}</Btn>}
           <Btn onClick={() => setModal({ type: 'open' })}>{t('openCode')}</Btn>
           <Follow label={t('follow')} />
+          {visits > 0 && <small className="visits">👁 {t('visits', { n: visits.toLocaleString(lang) })}</small>}
         </div>
       </div>
     );
@@ -330,7 +348,7 @@ export function App({ scene }: { scene: Scene }) {
           <label htmlFor="f-from">{t('yourName')}</label>
           <input id="f-from" name="sender" maxLength={30} />
           <label htmlFor="f-msg">{t('message')}</label>
-          <textarea id="f-msg" name="message" rows={7} maxLength={1000} required />
+          <textarea id="f-msg" className="paper" style={paperStyle(tree.style.letter)} name="message" rows={7} maxLength={1000} required />
         </Form>
       </>
     );
@@ -383,7 +401,7 @@ export function App({ scene }: { scene: Scene }) {
       )}
       {modal && <Modal key={modal.type} onClose={() => setModal(null)} toast={toastBox}>{modalContent(modal)}</Modal>}
       {!modal && toastBox}
-      {!!show && <Fireworks title={t('newYear', { y: show })} seconds={60} onDone={() => setShow(0)} />}
+      {!!show && <Fireworks title={tree ? t('newYear', { y: show }) : ''} seconds={60} onDone={() => setShow(0)} />}
     </>
   );
 }

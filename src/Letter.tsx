@@ -3,6 +3,13 @@ import type { Translate } from './i18n';
 import type { Gift, Tree } from './types';
 import { Btn } from './ui';
 
+import { LETTERS } from './tree';
+
+export const paperStyle = (design?: string) => {
+  const [edge, trim, background, color] = LETTERS[design || 'classic'] || LETTERS.classic;
+  return { background, color, borderColor: edge, outlineColor: trim };
+};
+
 type Props = {
   t: Translate;
   date: (ms: number) => string;
@@ -21,8 +28,10 @@ export function Letter({ t, date, tree, gift, onNext, onShare, onBack, onDelete 
   return (
     <>
       <small>{tree.gifts.indexOf(gift) + 1} / {tree.gifts.length}</small>
-      <p className="message">{gift.message}</p>
-      {showFrom && <p className="from">{who}</p>}
+      <div className="letter">
+        {showFrom && <p className="from-tag">{who}</p>}
+        <div className="paper" style={paperStyle(tree.style.letter)}><p className="message">{gift.message}</p></div>
+      </div>
       <small>{date(gift.created!)}</small>
       {next && <Btn cls="btn main" onClick={() => onNext(next.id)}>{t('next')} →</Btn>}
       <label className="check">

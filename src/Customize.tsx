@@ -1,5 +1,5 @@
 import type { Translate } from './i18n';
-import { COLORS } from './tree';
+import { COLORS, LETTERS } from './tree';
 import type { Style } from './types';
 import { Btn } from './ui';
 
@@ -37,6 +37,15 @@ export function Customize({ t, draft, saved, onChange, onSave }: Props) {
           </div>
         </div>
       ))}
+      <label>{t('letterDesign')}</label>
+      <div className="row">
+        {Object.entries(LETTERS).map(([name, [env, flap]]) => (
+          <button key={name} type="button" aria-label={name} aria-pressed={(draft.letter || 'classic') === name}
+            className={'envelope' + ((draft.letter || 'classic') === name ? ' on' : '')}
+            style={{ background: `linear-gradient(to bottom right, transparent 49%, ${env} 50%) left/50% 60% no-repeat, linear-gradient(to bottom left, transparent 49%, ${env} 50%) right/50% 60% no-repeat, linear-gradient(${flap} 60%, ${env} 60%)` }}
+            onClick={() => onChange({ ...draft, letter: name })} />
+        ))}
+      </div>
       <Btn cls="btn main" disabled={same} onClick={onSave}>{t('save')}</Btn>
     </>
   );

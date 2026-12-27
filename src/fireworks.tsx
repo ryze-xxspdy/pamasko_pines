@@ -77,7 +77,7 @@ export function Fireworks({ title, seconds, onDone }: { title: string; seconds: 
   return (
     <div className="fireworks" role="status">
       <canvas ref={ref} />
-      <p className="greeting">{title}</p>
+      {title && <p className="greeting">{title}</p>}
     </div>
   );
 }

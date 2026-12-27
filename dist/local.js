@@ -47,13 +47,14 @@
     const [root, id, sub, gid, act] = path.split('/');
     if (root === 'time') return { now: Date.now() };
     const db = load();
+    if (root === 'visits') { if (method === 'POST') { db.visits = (db.visits || 0) + 1; save(db); } return { visits: db.visits || 0 }; }
     if (!id) { const made = admin(db, { type: 'addTree', name: body.name }, newKey); save(db); return { code: made.code, access: made.key }; }
     const t = db.trees[id.toLowerCase()] || fail('notfound');
     const owner = !!key && plain(key) === t.key;
     if (key && !owner) fail('wrongkey');
     const unlockAt = opensAt(t), unlocked = Date.now() >= unlockAt;
     if (!sub && method === 'GET') return { code: t.code, name: t.name, style: t.style, created: t.created, unlockAt, unlocked, owner,
-      gifts: t.gifts.map(x => (owner && unlocked ? x : { id: x.id, opened: owner && x.opened })) };
+      gifts: t.gifts.map(x => (owner && unlocked ? x : { id: x.id, opened: owner && x.opened, ...(owner && { sender: x.sender }) })) };
     if (sub === 'gifts' && !gid) addLetter(db, t, body);
     else {
       if (!owner) fail('wrongkey');

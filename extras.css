@@ -7,3 +7,27 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:12px;pointer-e
 .story select{display:block;width:100%;margin-top:6px}
 #testbar{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:8;background:#ffe08a;color:#1b241f;border-radius:99px;padding:5px 12px;font-size:12px;font-weight:700;white-space:nowrap}
 @media(max-width:760px){#testbar{top:auto;bottom:2px}}
+
+#loader{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#10211b;color:#f4f3ee}
+#loader[hidden]{display:none}
+#loader path{fill:none;stroke:#d9b866;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;animation:draw 2s ease-in-out infinite}
+#loader p{font:italic 22px 'Fraunces',Georgia,serif}
+#loader span{width:120px;height:2px;overflow:hidden;background:#fff2}
+#loader span::after{content:"";display:block;width:40%;height:100%;background:#d9b866;animation:slide 1.2s ease-in-out infinite}
+@keyframes draw{from{stroke-dashoffset:1}60%,to{stroke-dashoffset:0}}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+.visits{display:block;margin-top:10px;text-align:center;font-size:13px;color:var(--soft)}
+.envelope{width:52px;height:36px;border:1px solid #0003;border-radius:6px}
+.envelope.on{outline:2px solid var(--ink);outline-offset:3px}
+.paper{border:6px solid;border-radius:10px;outline:2px dashed;outline-offset:-10px}
+div.paper{padding:18px}
+textarea.paper{padding:18px}
+.letter{margin:10px 0;text-align:center}
+.letter .paper{text-align:left}
+.from-tag{display:inline-block;position:relative;margin-bottom:-10px;padding:7px 18px;border-radius:99px;background:var(--green);color:#fff;font:italic 17px var(--serif);animation:pop .5s .2s cubic-bezier(.3,1.7,.5,1) both}
+@keyframes pop{from{transform:translateY(20px) scale(.3);opacity:0}}
+@media(prefers-reduced-motion:reduce){#loader path,#loader span::after,.from-tag{animation:none}}
+
+/* New Year greeting stays clear of the title */
+.fireworks .greeting{top:60px;font-size:clamp(28px,5vw,52px)}
+.home .greeting{position:static;margin-top:8px;font-size:clamp(28px,6vw,48px)}
