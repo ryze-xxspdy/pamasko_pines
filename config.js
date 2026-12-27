@@ -2,4 +2,4 @@
 window.PP_SUPABASE = { url: '', key: '' };
 
 // Your Instagram username, for the "follow the developer" link. Example: 'juan.delacruz'
-window.PP_DEVELOPER_INSTAGRAM = '';
+window.PP_DEVELOPER_INSTAGRAM = 'https://www.instagram.com/reidevs_abc?gwpx=MWk4cHM3NnE2aWI4Nw%3D%3D';
