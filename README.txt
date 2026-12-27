@@ -7,3 +7,5 @@ Edit src/ then:  npm install && npm run build
 Netlify (drag and drop): upload the dist folder at app.netlify.com/drop. Share links are https://YOURSITE.netlify.app/a/CODE
 Netlify (from Git): netlify.toml already sets the build command and publish folder.
 Supabase is required online. Developer Instagram: set PP_DEVELOPER_INSTAGRAM in config.js (and dist/config.js).
+
+Vercel: import this folder, add SUPABASE_URL and SUPABASE_KEY under Environment Variables, then deploy.

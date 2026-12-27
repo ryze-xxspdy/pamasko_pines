@@ -78,7 +78,7 @@ async function act(action) {
     if (made) $('note').textContent = 'Tree code: ' + made.code + '   Access code: ' + made.key + '  (copy it now)';
     return true;
   } catch (e) {
-    $('note').textContent = { wrongkey: 'Wrong password.', slow: 'Too many tries. Wait 10 minutes.' }[e.message] || 'That did not work (' + e.message + ').';
+    $('note').textContent = { wrongkey: 'Wrong password.', slow: 'Too many tries. Wait 10 minutes.', supabase: 'Manage real trees in the Supabase Table Editor.' }[e.message] || 'That did not work (' + e.message + ').';
   }
 }
 
