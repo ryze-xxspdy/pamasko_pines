@@ -1,42 +1,122 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pamasko Pines</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,500&display=swap">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="extras.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>404 - Page not found</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;700&display=swap" rel="stylesheet">
 <style>
-#snowbtn{position:fixed;right:14px;top:62px;z-index:1}
-#snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:4}
-#snow i{position:absolute;top:-10px;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 3px #789;animation:fall linear infinite}
-@keyframes fall{to{transform:translate(30px,105vh)}}
-@media(max-width:760px){#snowbtn{top:58px;right:12px}.paneled #snowbtn{display:none}}
+  :root { --bg:#000; --line:#8fb8c6; --accent:#4cc3e0; --text:#f2f7f9; --muted:#93a4ab; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:Sora,system-ui,sans-serif; min-height:100vh; overflow-x:hidden; }
+  canvas, .constellation { position:fixed; pointer-events:none; }
+  canvas { inset:0; width:100%; height:100%; }
+  .constellation { width:200px; top:28%; fill:#000; stroke:var(--line); stroke-width:2; opacity:.4; }
+  .left { left:6%; } .right { right:6%; top:18%; }
+  .constellation path { fill:none; stroke-dasharray:8 9; }
+  main { position:relative; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:40px 20px; }
+  .ufo { width:min(360px,80vw); overflow:visible; transition:transform .3s ease-out; }
+  .ship { animation:float 5s ease-in-out infinite; }
+  .beam { animation:pulse 3s ease-in-out infinite; }
+  .lamp { fill:var(--accent); animation:pulse 1.5s ease-in-out infinite; }
+  .lamp:nth-of-type(even) { animation-delay:.75s; }
+  h1 { font-size:clamp(2rem,6vw,3.5rem); font-weight:700; letter-spacing:-.02em; margin-top:12px; }
+  p { color:var(--muted); font-weight:300; line-height:1.7; max-width:44ch; margin:16px 0 32px; }
+  .actions { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+  .btn { font:inherit; font-size:.95rem; padding:13px 28px; border-radius:8px; border:1px solid #33464e; background:transparent; color:var(--text); text-decoration:none; cursor:pointer; transition:.2s; }
+  .btn:hover { border-color:var(--accent); }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:#000; font-weight:700; }
+  .btn.primary:hover { filter:brightness(1.15); }
+  .btn:focus-visible { outline:2px solid #fff; outline-offset:3px; }
+  @keyframes float { 50% { transform:translateY(-14px); } }
+  @keyframes pulse { 50% { opacity:.3; } }
+  @media (max-width:800px) { .constellation { display:none; } }
+  @media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } }
 </style>
 </head>
 <body>
-<div id="stage"></div>
-<div id="root"></div>
-<div id="loader" role="status" aria-label="Loading"><svg viewBox="0 0 64 72" width="64" height="72" aria-hidden="true"><path pathLength="1" d="M32 6 18 26h7L12 44h9L7 60h50L43 44h9L39 26h7ZM32 60v8"/></svg><p>Pamasko Pines</p><span></span></div>
-<div id="snow"></div>
-<button id="snowbtn" class="icon" type="button" aria-label="Snow">❄</button>
-<script src="vendor/three.min.js"></script>
-<script src="config.js"></script>
-<script src="local.js"></script>
-<script src="test.js"></script>
-<script src="story.js"></script>
-<script src="app.js"></script>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<svg class="constellation left" viewBox="0 0 200 260" aria-hidden="true">
+  <path d="M170 20 L190 90 L130 150 L60 130 L15 180 L40 240 L110 255 L175 195"/>
+  <g><circle cx="170" cy="20" r="7"/><circle cx="190" cy="90" r="7"/><circle cx="130" cy="150" r="7"/><circle cx="60" cy="130" r="7"/><circle cx="15" cy="180" r="7"/><circle cx="40" cy="240" r="7"/><circle cx="110" cy="255" r="7"/><circle cx="175" cy="195" r="7"/></g>
+</svg>
+<svg class="constellation right" viewBox="0 0 200 260" aria-hidden="true">
+  <path d="M25 15 L12 75 L40 165 L95 195 L150 165 L190 220 L145 250 L95 195"/>
+  <g><circle cx="25" cy="15" r="7"/><circle cx="12" cy="75" r="7"/><circle cx="40" cy="165" r="7"/><circle cx="95" cy="195" r="7"/><circle cx="150" cy="165" r="7"/><circle cx="190" cy="220" r="7"/><circle cx="145" cy="250" r="7"/></g>
+</svg>
+
+<main>
+  <svg class="ufo" id="ufo" viewBox="0 0 400 320" role="img" aria-label="Flying saucer shining a light beam">
+    <defs>
+      <linearGradient id="light" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#4cc3e0" stop-opacity=".45"/>
+        <stop offset="1" stop-color="#4cc3e0" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <g class="ship">
+      <path class="beam" d="M155 180 L245 180 L320 315 L80 315 Z" fill="url(#light)"/>
+      <g stroke="#8fb8c6" stroke-width="2.5" stroke-linejoin="round">
+        <path d="M130 110 C135 30 265 30 270 110 Z" fill="#0d2229"/>
+        <ellipse cx="200" cy="135" rx="170" ry="48" fill="#132a32"/>
+        <path d="M30 135 C70 215 330 215 370 135 C320 190 80 190 30 135 Z" fill="#1d5a6b"/>
+        <path d="M130 110 Q200 135 270 110" fill="none"/>
+      </g>
+      <path d="M160 80 Q170 60 192 54" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/>
+      <circle class="lamp" cx="70" cy="145" r="6"/><circle class="lamp" cx="130" cy="163" r="6"/><circle class="lamp" cx="200" cy="169" r="6"/><circle class="lamp" cx="270" cy="163" r="6"/><circle class="lamp" cx="330" cy="145" r="6"/>
+    </g>
+  </svg>
+
+  <h1>404 - Page not found</h1>
+  <p>We searched all of space, but we couldn’t find the page you’re looking for.</p>
+  <div class="actions">
+    <a class="btn primary" href="/">Go to homepage</a>
+    <button class="btn" type="button" id="back">Go back</button>
+  </div>
+</main>
+
 <script>
-document.getElementById('snowbtn').onclick = () => {
-  const s = document.getElementById('snow');
-  if (s.firstChild) return s.replaceChildren();
-  for (let n = 0; n < 60; n++) {
-    const f = document.createElement('i');
-    f.style.cssText = `left:${Math.random() * 100}%;animation-duration:${6 + Math.random() * 8}s;animation-delay:-${Math.random() * 10}s`;
-    s.append(f);
+  const canvas = document.getElementById('sky');
+  const ctx = canvas.getContext('2d');
+  const ufo = document.getElementById('ufo');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let stars = [];
+
+  function resize() {
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+    stars = Array.from({ length: Math.floor(innerWidth * innerHeight / 7000) }, () => ({
+      x: Math.random() * innerWidth,
+      y: Math.random() * innerHeight,
+      r: Math.random() * 1.3 + .3,
+      phase: Math.random() * 6.28
+    }));
+    if (still) draw(0);
   }
-};
+
+  function draw(time) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#fff';
+    for (const s of stars) {
+      ctx.globalAlpha = .45 + .35 * Math.sin(time / 900 + s.phase);
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (!still) requestAnimationFrame(draw);
+  }
+
+  addEventListener('resize', resize);
+  addEventListener('pointermove', e => {
+    if (still) return;
+    const x = (e.clientX / innerWidth - .5) * 30;
+    const y = (e.clientY / innerHeight - .5) * 16;
+    ufo.style.transform = `translate(${x}px, ${y}px) rotate(${x / 5}deg)`;
+  });
+  document.getElementById('back').addEventListener('click', () => history.back());
+
+  resize();
+  if (!still) requestAnimationFrame(draw);
 </script>
 </body>
 </html>
